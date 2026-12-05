@@ -49,15 +49,37 @@ for f, v in zip(filas, vectores):
         "activo": True,
     })
 
+HEADERS = {
+    "apikey": LLAVE,
+    "Content-Type": "application/json",
+    "Prefer": "return=minimal",
+}
+
 r = httpx.post(
     f"{URL}/rest/v1/precios_ropa?on_conflict=prenda,servicio",
-    headers={
-        "apikey": LLAVE,
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal",
-    },
+    headers={**HEADERS, "Prefer": "resolution=merge-duplicates,return=minimal"},
     json=registros,
     timeout=30,
 )
 r.raise_for_status()
 print(f"{len(registros)} precios cargados")
+
+# Lo que ya no está en el CSV se desactiva (no se borra: solo deja de ofrecerse)
+vigentes = {(x["prenda"], x["servicio"]) for x in registros}
+r = httpx.get(
+    f"{URL}/rest/v1/precios_ropa?select=prenda,servicio&activo=eq.true",
+    headers=HEADERS,
+    timeout=30,
+)
+r.raise_for_status()
+for fila in r.json():
+    if (fila["prenda"], fila["servicio"]) not in vigentes:
+        d = httpx.patch(
+            f"{URL}/rest/v1/precios_ropa",
+            params={"prenda": f"eq.{fila['prenda']}", "servicio": f"eq.{fila['servicio']}"},
+            headers=HEADERS,
+            json={"activo": False},
+            timeout=30,
+        )
+        d.raise_for_status()
+        print(f"Desactivado: {fila['prenda']} / {fila['servicio']}")
