@@ -34,7 +34,7 @@ El diagrama se genera desde el código con `python generar_diagrama.py` (crea `d
 | Memoria | Hecho | Corto plazo: historial por hilo (`thread_id`). Largo plazo: preferencias del cliente (Store) |
 | 3 o más herramientas, una propia | Hecho | `consultar_precios`, `ver_horarios`, `ver_mis_reservas`, `proponer_reserva` y la propia `calcular_cotizacion` (`cotizacion.py`) |
 | 2 o más servicios externos | Hecho | Supabase, Gemini (+ Telegram vía n8n) |
-| Servidor MCP en línea, sin llaves en el código | Pendiente | `/mcp` en Render, solo lectura |
+| Servidor MCP en línea, sin llaves en el código | Hecho | `https://lavanderia-agente.onrender.com/mcp` (`servidor_mcp.py`, `mcp_http.py`) |
 | Traza de LangSmith y ajustes | Hecho | Sección "Trazas" |
 | Reunión creada en Google Calendar por el sistema | Pendiente | `/calendario/sincronizar` |
 | Grafo generado desde código para LangGraph Studio | Hecho | `langgraph.json`, `studio.py`, `generar_diagrama.py` |
@@ -129,4 +129,28 @@ Se abre Studio en `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:
 
 ## Servidor MCP
 
-*(Pendiente: URL pública `/mcp`, herramientas de solo lectura y cómo probarlo con MCP Inspector.)*
+Servidor MCP en línea (Streamable HTTP), montado dentro de la misma API de Render:
+
+```
+https://lavanderia-agente.onrender.com/mcp
+```
+
+Es de **solo lectura y sin datos personales**: no crea ni cancela reservas ni expone nombres de clientes.
+
+| Elemento | Qué hace |
+|---|---|
+| Herramienta `consultar_precios` | Responde sobre precios (RAG sobre `precios_ropa`) |
+| Herramienta `horarios_disponibles` | Horas libres de lavado o lavado y secado para mañana o pasado |
+| Herramienta `calcular_cotizacion` | Total por kilos de ropa y/o piezas (herramienta propia) |
+| Recurso `lavanderia://reglas` | Reglas de negocio |
+| Prompt `atender_cliente` | Plantilla para atender una consulta |
+
+**Sin llaves en el código.** Las credenciales de Supabase y Gemini las usa el servidor desde variables de entorno de Render; el cliente MCP nunca las ve. Protecciones: límite de peticiones por IP (`MCP_LIMITE_POR_MINUTO`, 60 por defecto), tope global de consultas de precios (10 por minuto, para cuidar la cuota gratuita de Gemini), validación del host (`RENDER_EXTERNAL_HOSTNAME`) y una llave de acceso opcional (`MCP_API_KEY`, solo en variables de entorno; si no se define, el servidor es público).
+
+**Cómo probarlo** (requiere Node.js):
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+En el inspector, edita un servidor de tipo *Streamable HTTP* con la URL de arriba, conéctalo y abre **Tools**. Ejemplo: `calcular_cotizacion` con `kilos` = `12`, `piezas` = `cobija=1`, `secado` = `si` devuelve un total de 300. En local: `uvicorn api:app --port 8000` y la URL `http://localhost:8000/mcp`. El primer acceso en Render puede tardar cerca de un minuto (arranque en frío del plan gratuito).
