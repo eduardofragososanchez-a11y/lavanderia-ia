@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+httpx
+google-genai
+python-dotenv
+langgraph
+langgraph-checkpoint-postgres
+psycopg[binary,pool]

@@ -1,0 +1,9 @@
+prenda,servicio,precio,unidad,descripcion,notas
+Carga de ropa de diario,lavado,60,carga,Ropa de uso diario hasta 8 kg,Una carga ocupa una lavadora
+Carga de ropa de diario,secado,40,carga,Secado de una carga de ropa de uso diario,Una carga ocupa una secadora
+Edredón individual,lavado,120,pieza,Edredón o cobertor individual,Se lava solo
+Edredón matrimonial,lavado,150,pieza,Edredón o cobertor matrimonial o king size,Se lava solo
+Cobija,lavado,100,pieza,Cobija o manta gruesa,
+Cortinas,lavado,90,pieza,Cortinas del hogar,Sin ganchos
+Chamarra,lavado,80,pieza,Chamarra o abrigo ligero,
+Mantel,lavado,50,pieza,Mantel de mesa,
