@@ -1,0 +1,117 @@
+{
+  "name": "Recordatorios",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 8-19 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "565afbfb-59f5-4c95-8fba-20613993db92",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/recordatorios_pendientes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        48
+      ],
+      "id": "e5d5e722-06a0-4b7a-9d1f-79970c9a975b",
+      "name": "Buscar recordatorios",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=⏰ Hola {{ $json.cliente }}, tu reserva empieza a las {{ DateTime.fromISO($json.hora_inicio).setZone('America/Mexico_City').toFormat('HH:mm') }}.\nLavadora {{ $json.lavadora }}{{ $json.secadora ? ' · Secadora ' + $json.secadora : '' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        96
+      ],
+      "id": "3494e239-30f9-4929-8a3a-29c691e2a207",
+      "name": "Send a text message",
+      "webhookId": "e65b179b-0b69-48fe-a49d-a136ba9026d5",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Buscar recordatorios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar recordatorios": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CnwEUqZDG2VCQd4t",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9e1ef414-dea7-42fb-a3ab-f330402cf34c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "xB947d7fvRwsIPX0",
+  "tags": []
+}

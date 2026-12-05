@@ -1,0 +1,1364 @@
+{
+  "name": "Bot Telegram-Coordinador python",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        400
+      ],
+      "id": "7948dd23-7d48-4855-a03f-99157b2f0c42",
+      "name": "Telegram Trigger",
+      "webhookId": "8d9a38b2-aedd-45fa-a261-db7f65c2712c",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bc453610-be57-48f6-b44c-b60a02034d60",
+              "leftValue": "={{ $json.message?.from?.id ?? $json.callback_query?.from?.id }}",
+              "rightValue": 8770119209,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        400
+      ],
+      "id": "4f2ec461-f081-40eb-b02b-fb03beb4ad09",
+      "name": "¿Es el coordinador?"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "item = _items[0][\"json\"] if _items else {}\ncb = item.get(\"callback_query\")\n\nif not isinstance(cb, dict):\n    return [{\"json\": {\"valido\": False, \"callback_id\": None}}]\n\ndata = str(cb.get(\"data\") or \"\")\naccion, _sep, grupo = data.partition(\"_\")\naccion = accion.lower()\n\n# El identificador del grupo: 36 caracteres entre 0-9, a-f y guion\ngrupo_ok = len(grupo) == 36 and all(c in \"0123456789abcdefABCDEF-\" for c in grupo)\n\nif accion not in (\"aprobar\", \"rechazar\",  \"llego\", \"noshow\") or not grupo_ok:\n    return [{\"json\": {\"valido\": False, \"callback_id\": cb.get(\"id\")}}]\n\nmensaje = cb.get(\"message\") or {}\nchat = mensaje.get(\"chat\") or {}\n\nreturn [{\n    \"json\": {\n        \"valido\": True,\n        \"accion\": accion,\n        \"grupo\": grupo,\n        \"callback_id\": cb.get(\"id\"),\n        \"chat_id\": chat.get(\"id\"),\n        \"message_id\": mensaje.get(\"message_id\"),\n        \"texto_original\": mensaje.get(\"text\") or \"\",\n    }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        208
+      ],
+      "id": "90f533a4-6fb1-443f-9f8f-10f39f166fac",
+      "name": "Interpretar botón"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f6d3fc45-59b5-4d1a-a9d2-de7e05051286",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        864,
+        208
+      ],
+      "id": "e0b3c139-4ee6-4892-99ac-b1ee5f05436c",
+      "name": "¿Botón valido?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6a24033a-6910-4c76-ba6e-956f560ae44c",
+              "leftValue": "={{ !!$json.callback_query }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        304
+      ],
+      "id": "43a5d79d-92fa-47f4-a863-cd17014795a9",
+      "name": "¿Es un botón?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/resolver_reserva",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_grupo: $json.grupo, p_accion: $json.accion } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1088,
+        176
+      ],
+      "id": "b14edf72-0521-4523-951d-6847fd2ceb33",
+      "name": "Resolver reserva",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Interpretar botón').first().json.callback_id }}",
+        "additionalFields": {
+          "text": "={{ $json.resultado === 'ok' ? 'Listo' : ($json.resultado === 'llegada_confirmada' ? 'Llegada registrada' : 'Esa solicitud ya estaba resuelta') }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1296,
+        176
+      ],
+      "id": "3e018ba5-c898-45cc-a4f1-3d6c5d519292",
+      "name": "Responder al botón",
+      "webhookId": "008f7a7b-791f-42c0-baa0-0de3e966b6ba",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f08be9d6-d1f7-4638-8ec4-100cfc0a2500",
+              "leftValue": "={{ $('Resolver reserva').first().json.resultado }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1488,
+        96
+      ],
+      "id": "7c91f758-19d3-496a-991f-35e1cb59f782",
+      "name": "¿Se resolvió?"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $('Interpretar botón').first().json.chat_id }}",
+        "messageId": "={{ $('Interpretar botón').first().json.message_id }}",
+        "text": "={{ $('Interpretar botón').first().json.texto_original }}\n\n{{ { aprobar: 'Aprobada', rechazar: 'Rechazada', noshow: 'No se presentó · reserva cancelada' }[$('Interpretar botón').first().json.accion] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1728,
+        64
+      ],
+      "id": "98609db3-2ee1-487b-baaf-4556253fb340",
+      "name": "Marcar mensaje",
+      "webhookId": "ee48e6a2-a094-4504-8662-0d19ceb79ddf",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "eb28e46e-2944-4777-b7b0-9c8f690627ed",
+              "leftValue": "={{ !!$('Resolver reserva').first().json.chat_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1904,
+        112
+      ],
+      "id": "819d56d5-a6b5-40e7-bc1b-fa61c6f0ffab",
+      "name": "¿Cliente con Telegram?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Resolver reserva').first().json.chat_id }}",
+        "text": "=Hola {{ $('Resolver reserva').first().json.cliente }}, tu reserva fue {{ { aprobar: 'aprobada', rechazar: 'rechazada', noshow: 'cancelada por falta de asistencia' }[$('Interpretar botón').first().json.accion] }}.\nFecha y hora: {{ DateTime.fromISO($('Resolver reserva').first().json.hora_inicio).setZone('America/Mexico_City').toFormat('dd/LL/yyyy HH:mm') }}\nLavadora: {{ $('Resolver reserva').first().json.lavadora }}{{ $('Resolver reserva').first().json.secadora ? ' · Secadora: ' + $('Resolver reserva').first().json.secadora : '' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2144,
+        0
+      ],
+      "id": "af9830b7-1573-48c2-a8d1-ef59f3a6d2be",
+      "name": "Avisar al cliente",
+      "webhookId": "eaa2b5ce-a536-4811-b5ad-ca0395ba444e",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "={{ $('Resolver reserva').first().json.cliente }} no tiene Telegram vinculado. Avísale por teléfono.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2176,
+        224
+      ],
+      "id": "2aa166c2-27d4-4858-bf76-b97556f810c4",
+      "name": "Avisar: cliente sin Telegram",
+      "webhookId": "f42e385a-e6d0-48f2-b2ff-ca92cc6dabfb",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "item = _items[0][\"json\"] if _items else {}\nm = item.get(\"message\")\n\n# Sin texto (un botón, una foto, un sticker): el flujo termina aquí\nif not isinstance(m, dict) or not m.get(\"text\"):\n    return []\n\nremitente = m.get(\"from\") or {}\nchat_id = remitente.get(\"id\")\nt = str(m[\"text\"]).strip()\n\n\nif t.lower().startswith(\"/precios\"):\n    return [{\"json\": {\"tipo\": \"precios\", \"chat_id\": chat_id,\n                      \"pregunta\": t[len(\"/precios\"):].strip()}}]\n\nif t.startswith(\"/start\"):\n    return [{\"json\": {\"tipo\": \"inicio\", \"chat_id\": chat_id}}]\n\n# Código de vinculación: exactamente 6 dígitos\nif len(t) == 6 and t.isascii() and t.isdigit():\n    return [{\n        \"json\": {\n            \"tipo\": \"telefono\",\n            \"chat_id\": chat_id,\n            \"codigo\": t,\n            \"nombre\": remitente.get(\"first_name\") or \"Cliente\",\n        }\n    }]\n\nreturn [{\"json\": {\"tipo\": \"otro\", \"chat_id\": chat_id}}]\nreturn [{\"json\": {\"tipo\": \"otro\", \"chat_id\": chat_id}}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        544
+      ],
+      "id": "3eb5864c-a062-4934-a359-d17122b861ed",
+      "name": "Interpretar mensaje cliente"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "d6c9a7b2-9710-44bc-b7e1-dc0dcde2ccc4",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "inicio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "inicio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "2540a23b-2132-474f-b31b-a7305cf4a31e",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "telefono",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "telefono"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e5982adc-288e-4c62-bbc5-c12697723ee5",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "otro",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "otro"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "79661bcf-882b-435e-a9ec-0e168c94370a",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "precios",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "precios"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        592
+      ],
+      "id": "1b406882-12be-4903-b73c-c4f311bdf527",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "Hola, soy el asistente de la lavandería. Para usar el servicio necesitas vincular tu cuenta: pídele un código de 6 dígitos al coordinador y escríbelo aquí. Después podrás consultar precios y pedir tus reservas.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        544
+      ],
+      "id": "d1187485-bbe3-4896-b1e0-42a216da2c30",
+      "name": "Send a text message",
+      "webhookId": "fca7d57f-3a35-4aaa-8ba2-6b010824110b",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/vincular_con_codigo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_codigo: $json.codigo, p_chat_id: $json.chat_id, p_nombre: $json.nombre } }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        752
+      ],
+      "id": "fb8988db-8b1e-4917-8bfd-5114c353b1d9",
+      "name": "Vincular Telegram",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Interpretar mensaje cliente').first().json.chat_id }}",
+        "text": "={{ String($json.data ?? '').replace(/\"/g, '').trim() === 'ok' ? 'Listo, tu Telegram quedó vinculado.' : 'No pude vincular ese número. Revisa que sea correcto.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        752
+      ],
+      "id": "6f794bc8-bf75-469d-b012-f1205eb9e3aa",
+      "name": "Confirmar vinculación",
+      "webhookId": "f36e879e-af62-4f03-8841-faabeeff1f00",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "AYUDA = (\n    \"Comandos:\\n/pendientes\\n/hoy\\n/cancelar ID\\n\"\n    \"/bloquear lavadora 3 [14:00]\\n/liberar lavadora 3\\n\"\n    \"/codigo TELEFONO\"\n)\nTIPOS = (\"lavadora\", \"secadora\")\n\n\ndef fecha_mx(ts):\n    # Convierte segundos UTC a fecha AAAA-MM-DD en hora de México (UTC-6)\n    z = (int(ts) - 6 * 3600) // 86400 + 719468\n    era = z // 146097\n    doe = z - era * 146097\n    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\n    y = yoe + era * 400\n    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)\n    mp = (5 * doy + 2) // 153\n    d = doy - (153 * mp + 2) // 5 + 1\n    m = mp + 3 if mp < 10 else mp - 9\n    if m <= 2:\n        y += 1\n    return f\"{y:04d}-{m:02d}-{d:02d}\"\n\n\ndef es_num(v):\n    return v is not None and v.isascii() and v.isdigit()\n\n\ndef es_hora(v):\n    return (v is not None and len(v) == 5 and v[2] == \":\"\n            and es_num(v[:2]) and es_num(v[3:]))\n\n\nitem = _items[0][\"json\"] if _items else {}\nmsg = item.get(\"message\")\nif not isinstance(msg, dict):\n    msg = {}\n\npartes = str(msg.get(\"text\") or \"\").strip().split()\ncmd = partes[0].split(\"@\")[0].lower() if partes else \"\"\nargs = partes[1:]\n\nts = msg.get(\"date\")\nhoy = fecha_mx(ts) if isinstance(ts, (int, float)) else None\n\nfuncion = None\nparams = None\n\nif cmd == \"/pendientes\":\n    funcion = \"listar_reservas\"\n    params = {\"p_estado\": \"pendiente_aprobacion\"}\n\nelif cmd == \"/hoy\" and hoy:\n    funcion = \"listar_reservas\"\n    params = {\"p_fecha\": hoy}\n\nelif cmd == \"/cancelar\" and len(args) >= 1 and es_num(args[0]):\n    funcion = \"cancelar_reserva\"\n    params = {\"p_reserva_id\": int(args[0])}\n\nelif cmd == \"/bloquear\" and len(args) >= 2 and args[0] in TIPOS and es_num(args[1]):\n    if len(args) == 2:\n        funcion = \"bloquear_equipo\"\n        params = {\"p_tipo\": args[0], \"p_numero\": int(args[1])}\n    elif es_hora(args[2]) and hoy:\n        funcion = \"bloquear_equipo\"\n        params = {\n            \"p_tipo\": args[0],\n            \"p_numero\": int(args[1]),\n            \"p_desde\": f\"{hoy}T{args[2]}:00-06:00\",\n        }\n\nelif cmd == \"/liberar\" and len(args) >= 2 and args[0] in TIPOS and es_num(args[1]):\n    funcion = \"liberar_equipo\"\n    params = {\"p_tipo\": args[0], \"p_numero\": int(args[1])}\n\nelif cmd == \"/codigo\" and len(args) >= 1:\n    funcion = \"generar_codigo_vinculacion\"\n    params = {\"p_telefono\": \"\".join(args)}\n\nreturn [{\n    \"json\": {\n        \"valido\": funcion is not None,\n        \"funcion\": funcion,\n        \"params\": params,\n        \"ayuda\": AYUDA,\n    }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        592,
+        368
+      ],
+      "id": "47276161-acfb-4e0a-a2d9-3dd9c5137081",
+      "name": "Interpretar comando"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').first().json.message.from.id }}",
+        "text": "=Comando no reconocido.\\n{{ $('Interpretar comando').first().json.ayuda }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1376,
+        560
+      ],
+      "id": "fe12f260-a5c0-4734-8309-a82eddabb30a",
+      "name": "Explicar comandos:",
+      "webhookId": "ea4b928c-c1d9-4744-9cc3-ba1511ee25d3",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d69f2b74-6ad8-4f77-b219-8dcf71d703b8",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        736,
+        416
+      ],
+      "id": "89ebe282-523a-45aa-8749-b0a5e726ca9f",
+      "name": "¿Comando válido?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=   https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/{{ $json.funcion }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.params }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        352
+      ],
+      "id": "e5863d19-ed6a-4b63-bd33-2deeb360dedd",
+      "name": "Ejecutar comando",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "def dias_desde_civil(y, m, d):\n    if m <= 2:\n        y -= 1\n    era = y // 400\n    yoe = y - era * 400\n    mes = m - 3 if m > 2 else m + 9\n    doy = (153 * mes + 2) // 5 + d - 1\n    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy\n    return era * 146097 + doe - 719468\n\n\ndef civil_desde_dias(z):\n    z += 719468\n    era = z // 146097\n    doe = z - era * 146097\n    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365\n    y = yoe + era * 400\n    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)\n    mp = (5 * doy + 2) // 153\n    d = doy - (153 * mp + 2) // 5 + 1\n    m = mp + 3 if mp < 10 else mp - 9\n    if m <= 2:\n        y += 1\n    return y, m, d\n\n\ndef fmt(iso):\n    # \"2026-11-20T15:00:00+00:00\" -> \"20/11 09:00\" (hora de México, UTC-6)\n    s = str(iso or \"\")\n    if len(s) < 16:\n        return s or \"?\"\n    try:\n        y = int(s[0:4])\n        mo = int(s[5:7])\n        d = int(s[8:10])\n        hh = int(s[11:13])\n        mi = int(s[14:16])\n    except ValueError:\n        return s\n    off_min = 0\n    resto = s[19:]\n    for i, c in enumerate(resto):\n        if c in \"+-\":\n            try:\n                ho = int(resto[i + 1:i + 3])\n                mo_off = int(resto[i + 4:i + 6]) if len(resto) >= i + 6 else 0\n            except ValueError:\n                ho, mo_off = 0, 0\n            off_min = (1 if c == \"+\" else -1) * (ho * 60 + mo_off)\n            break\n    local = dias_desde_civil(y, mo, d) * 1440 + hh * 60 + mi - off_min - 360\n    dias = local // 1440\n    minutos = local % 1440\n    y2, m2, d2 = civil_desde_dias(dias)\n    return f\"{d2:02d}/{m2:02d} {minutos // 60:02d}:{minutos % 60:02d}\"\n\n\ndef limpiar(texto):\n    # Quita símbolos que Telegram interpreta como formato\n    return \"\".join(\" \" if c in \"_*`[]\" else c for c in str(texto))\n\n\nfilas = [it.get(\"json\") or {} for it in _items]\nmeta = filas[0] if filas else {}\nCOORD = meta.get(\"coord\")\nfuncion = meta.get(\"funcion\")\nsalida = []\n\n\ndef a(destino, texto):\n    if destino is None:\n        return\n    salida.append({\"json\": {\"destino\": destino, \"texto\": limpiar(texto)}})\n\n\nif COORD is None:\n    return []\n\nif any(f.get(\"error\") for f in filas):\n    a(COORD, \"No se pudo ejecutar el comando. Revisa los datos e inténtalo de nuevo.\")\n    return salida\n\nif funcion == \"listar_reservas\":\n    datos = [f for f in filas if f.get(\"reserva_id\")]\n    if datos:\n        lineas = []\n        for f in datos:\n            lav = f.get(\"lavadora\")\n            sec = f.get(\"secadora\")\n            lav = \"-\" if lav is None else lav\n            sec = \"-\" if sec is None else sec\n            lineas.append(\n                f\"#{f.get('reserva_id')} · {fmt(f.get('hora_inicio'))} · \"\n                f\"{f.get('cliente')} · L{lav}/S{sec} · {f.get('estado')}\"\n            )\n        a(COORD, \"\\n\".join(lineas))\n    else:\n        a(COORD, \"No hay reservas para mostrar.\")\n\nelif funcion == \"cancelar_reserva\":\n    r = filas[0] if filas else {}\n    if r.get(\"resultado\") == \"ok\":\n        hora = fmt(r.get(\"hora_inicio\"))\n        a(COORD, f\"Reserva de {r.get('cliente')} ({hora}) cancelada.\")\n        if r.get(\"chat_id\"):\n            a(r.get(\"chat_id\"),\n              f\"Tu reserva del {hora} fue cancelada por la lavandería. Disculpa las molestias.\")\n        else:\n            a(COORD, f\"{r.get('cliente')} no tiene Telegram vinculado. Avísale por teléfono.\")\n    else:\n        motivo = r.get(\"resultado\") or \"sin respuesta\"\n        a(COORD, f\"No se pudo cancelar: {motivo}.\")\n\nelif funcion == \"bloquear_equipo\":\n    datos = [f for f in filas if f.get(\"resultado\")]\n    if datos and datos[0].get(\"resultado\") == \"equipo_inexistente\":\n        a(COORD, \"Ese equipo no existe.\")\n    else:\n        reub = len([f for f in datos if f.get(\"resultado\") == \"reubicada\"])\n        a(COORD, f\"Equipo bloqueado. Reservas afectadas: {len(datos)} \"\n                 f\"(reubicadas: {reub}, canceladas: {len(datos) - reub}).\")\n        for f in datos:\n            res = f.get(\"resultado\")\n            hora = fmt(f.get(\"hora_inicio\"))\n            if res == \"reubicada\":\n                msg = (f\"Por una falla de equipo, tu reserva del {hora} \"\n                       f\"se movió a la máquina {f.get('equipo_nuevo')}.\")\n            elif res == \"secado_cancelado\":\n                msg = (f\"Por una falla de equipo, tu secado del {hora} se canceló. \"\n                       f\"Tu lavado se mantiene.\")\n            else:\n                msg = (f\"Por una falla de equipo, tu reserva del {hora} \"\n                       f\"fue cancelada. Disculpa las molestias.\")\n            if f.get(\"chat_id\"):\n                a(f.get(\"chat_id\"), msg)\n            else:\n                a(COORD, f\"{f.get('cliente')} ({hora}): {res}. Sin Telegram, avísale por teléfono.\")\n\nelif funcion == \"liberar_equipo\":\n    r = filas[0].get(\"resultado\") if filas else None\n    if r == \"ok\":\n        a(COORD, \"Equipo liberado.\")\n    else:\n        a(COORD, f\"No se pudo liberar: {r or 'sin respuesta'}.\")\n\nelif funcion == \"generar_codigo_vinculacion\":\n    r = filas[0] if filas else {}\n    if r.get(\"resultado\") == \"ok\":\n        vence = fmt(r.get(\"expira_en\"))[-5:]\n        a(COORD, f\"Código de vinculación: {r.get('codigo')}\\n\"\n                 f\"Válido hasta las {vence} y de un solo uso.\\n\"\n                 \"Pídele al cliente que se lo escriba al bot.\")\n    elif r.get(\"resultado\") == \"telefono_invalido\":\n        a(COORD, \"El teléfono no es válido. Escribe los 10 dígitos, por ejemplo /codigo 5500000000\")\n    else:\n        a(COORD, \"No se pudo generar el código.\")\n\n\nreturn salida"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        368
+      ],
+      "id": "042a7322-1003-48e5-b694-36c5700c7f24",
+      "name": "Armar respuesta"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.destino }}",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        400
+      ],
+      "id": "353f387e-4b90-4e67-b218-40619f782953",
+      "name": "Enviar respuesta",
+      "webhookId": "5da7fa73-bc19-41e1-bcf5-d1660e89c51b",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58982bd2-24ec-401d-b964-e2a52daff5c3",
+              "name": "funcion",
+              "value": "={{ $('Interpretar comando').first().json.funcion }}",
+              "type": "string"
+            },
+            {
+              "id": "dac18ae3-ead3-4b01-b864-7774fa7b31c5",
+              "name": "coord",
+              "value": "={{ $('Telegram Trigger').first().json.message.from.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1264,
+        368
+      ],
+      "id": "ded344ba-0e61-406a-88c0-c827aed5a033",
+      "name": "Datos del comando"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f9212417-8b05-471f-92b5-ed5a6307f39d",
+              "leftValue": "={{ $json.pregunta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        848,
+        1168
+      ],
+      "id": "a7de156f-708f-48bc-beb6-5164a3781ae7",
+      "name": "¿Hay pregunta?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lavanderia-agente.onrender.com/precios/preguntar",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { pregunta: $json.pregunta } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1024,
+        1120
+      ],
+      "id": "c0a70e9c-81b7-40b4-8ab5-e79f93b1f19d",
+      "name": "Consultar precios",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "S574EZ6xR2YiEDyk",
+          "name": "API lavanderia IA"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Interpretar mensaje cliente').first().json.chat_id }}",
+        "text": "={{ String($json.respuesta ?? 'No pude consultar los precios ahora. Inténtalo de nuevo en un momento.').replace(/[_*`\\[\\]]/g, ' ') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1200,
+        1088
+      ],
+      "id": "133b3687-1766-4a1a-ac33-a846ffe39875",
+      "name": "Responder precios",
+      "webhookId": "3fb7c039-80f2-4b81-be2a-8c13c93f553e",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Interpretar mensaje cliente').first().json.chat_id }}",
+        "text": "Escribe tu pregunta después de /precios, por ejemplo: /precios edredón matrimonial",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        1344
+      ],
+      "id": "5e1cd839-b5ec-4492-a12e-087fcb867af0",
+      "name": "Send a text message2",
+      "webhookId": "47355221-6d7a-4229-a70d-3b0f88d6d08c",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://lavanderia-agente.onrender.com/agente/mensaje",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "REEMPLAZAR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"chat_id\": $('Telegram Trigger').item.json.message.chat.id, \"texto\": $('Telegram Trigger').item.json.message.text, \"sesion\": 1 } }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        1008
+      ],
+      "id": "76000d05-a16c-4230-a1ef-f62abe57e3d4",
+      "name": "Consultar agente",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ String($json.respuesta || 'Tuve un problema técnico. Intenta de nuevo en un momento.').replace(/[_*`\\[\\]]/g, ' ') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        1040
+      ],
+      "id": "52fe5f3e-d8de-4e1d-9e2f-f4e6e98483af",
+      "name": "Responder del agente",
+      "webhookId": "bd1d467e-8b6c-4918-8d94-74efe11697be",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "da1b11a6-2af6-47fd-ad73-0e5806e3604d",
+              "leftValue": "={{ $json.reserva ? 'si' : 'no' }}",
+              "rightValue": "si",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        464,
+        1216
+      ],
+      "id": "c4446392-ac82-4007-93f5-5b9480008e14",
+      "name": "¿Hay reserva?"
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "=Nueva solicitud pendiente\nCliente: {{ $('Consultar agente').item.json.reserva.cliente }}\nServicio: {{ $('Consultar agente').item.json.reserva.servicio === 'lavado_secado' ? 'Lavado y secado' : 'Solo lavado' }}\nFecha y hora: {{ $('Consultar agente').item.json.reserva.fecha }} {{ $('Consultar agente').item.json.reserva.hora }}\nLavadora: {{ $('Consultar agente').item.json.reserva.lavadora }}{{ $('Consultar agente').item.json.reserva.secadora ? ' · Secadora: ' + $('Consultar agente').item.json.reserva.secadora : '' }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Aprobar",
+                    "additionalFields": {
+                      "callback_data": "=aprobar_{{ $json.reserva.grupo }}"
+                    }
+                  },
+                  {
+                    "text": "Rechazar",
+                    "additionalFields": {
+                      "callback_data": "=rechazar_{{ $json.reserva.grupo }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        656,
+        1152
+      ],
+      "id": "6495cdde-7d4e-4568-aa83-263ec4763c19",
+      "name": "Avisar al coordinador",
+      "webhookId": "045be9e0-d938-45a8-9497-0c64f29759d1",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3909dff0-85e5-4c8f-8196-0f47b50a839f",
+              "leftValue": "={{ String($json.data).replace(/\"/g, '') }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1072,
+        800
+      ],
+      "id": "6862e2c4-d19e-4e80-aef7-74a37cc54779",
+      "name": "¿Vinculado?"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Interpretar mensaje cliente').first().json.chat_id }}",
+        "text": "={{ String($json.data).includes('bloqueado') ? 'Demasiados intentos fallidos. Espera 15 minutos e inténtalo de nuevo.' : 'Ese código no es válido o ya caducó. Pídele uno nuevo al coordinador.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1456,
+        912
+      ],
+      "id": "7afd5029-9132-4270-a388-76fabae36bff",
+      "name": "Código no válido",
+      "webhookId": "92b3c781-37e0-4310-b0d7-6721cf5ba286",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "¿Es el coordinador?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es el coordinador?": {
+      "main": [
+        [
+          {
+            "node": "¿Es un botón?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interpretar mensaje cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar botón": {
+      "main": [
+        [
+          {
+            "node": "¿Botón valido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es un botón?": {
+      "main": [
+        [
+          {
+            "node": "Interpretar botón",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Interpretar comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Botón valido?": {
+      "main": [
+        [
+          {
+            "node": "Resolver reserva",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolver reserva": {
+      "main": [
+        [
+          {
+            "node": "Responder al botón",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder al botón": {
+      "main": [
+        [
+          {
+            "node": "¿Se resolvió?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Se resolvió?": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar mensaje": {
+      "main": [
+        [
+          {
+            "node": "¿Cliente con Telegram?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cliente con Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Avisar al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar: cliente sin Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar mensaje cliente": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Vincular Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consultar agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Hay pregunta?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Vincular Telegram": {
+      "main": [
+        [
+          {
+            "node": "¿Vinculado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar comando": {
+      "main": [
+        [
+          {
+            "node": "¿Comando válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Comando válido?": {
+      "main": [
+        [
+          {
+            "node": "Ejecutar comando",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explicar comandos:",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ejecutar comando": {
+      "main": [
+        [
+          {
+            "node": "Datos del comando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Enviar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del comando": {
+      "main": [
+        [
+          {
+            "node": "Armar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay pregunta?": {
+      "main": [
+        [
+          {
+            "node": "Consultar precios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar precios": {
+      "main": [
+        [
+          {
+            "node": "Responder precios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar agente": {
+      "main": [
+        [
+          {
+            "node": "Responder del agente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Hay reserva?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay reserva?": {
+      "main": [
+        [
+          {
+            "node": "Avisar al coordinador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Vinculado?": {
+      "main": [
+        [
+          {
+            "node": "Confirmar vinculación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Código no válido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CnwEUqZDG2VCQd4t",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "fae73a61-e752-43a6-ab60-747d7dba03ee",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "X2PFqOS2htJTmcov",
+  "tags": []
+}

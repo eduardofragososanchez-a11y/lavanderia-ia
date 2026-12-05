@@ -1,0 +1,117 @@
+{
+  "name": "Resumen diario",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "11d220d0-4577-4107-957e-9bd5aef2b1f7",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        96
+      ],
+      "id": "36abe600-bfce-4e72-9511-6b3c0edfa3cf",
+      "name": "Send a text message",
+      "webhookId": "1179975a-bdc4-40af-a547-336734cf5293",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/resumen_diario",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        48
+      ],
+      "id": "c9a84745-300a-423c-917b-e49e6e59c5bf",
+      "name": "Buscar resumen",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Buscar resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar resumen": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CnwEUqZDG2VCQd4t",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "086b859f-8d0f-41f0-a275-35c24b20b152",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "qgNc3yedrvmZXRcO",
+  "tags": []
+}

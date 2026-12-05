@@ -1,0 +1,140 @@
+{
+  "name": "Llegadas",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 9-20 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "618628bb-82b9-4e45-8903-3f9eebbc4af5",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "=🧺 ¿Llegó {{ $json.cliente }}?\nReserva de las {{ DateTime.fromISO($json.hora_inicio).setZone('America/Mexico_City').toFormat('HH:mm') }} · Lavadora {{ $json.lavadora }}{{ $json.secadora ? ' · Secadora ' + $json.secadora : '' }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Sí llegó",
+                    "additionalFields": {
+                      "callback_data": "=llego_{{ $json.grupo }}"
+                    }
+                  },
+                  {
+                    "text": "❌ No llegó",
+                    "additionalFields": {
+                      "callback_data": "=noshow_{{ $json.grupo }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        96
+      ],
+      "id": "d45562c7-c04a-4de9-bda4-fb59d1d49ae2",
+      "name": "Send a text message",
+      "webhookId": "76d13a91-291a-4dcb-b6b7-3afd1c4a00aa",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/llegadas_pendientes",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        144,
+        48
+      ],
+      "id": "0b877d1d-8115-441c-b8ac-4aa4cb1d6b8e",
+      "name": "Buscar llegadas",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Buscar llegadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar llegadas": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CnwEUqZDG2VCQd4t",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "8ef09916-eb66-43ef-9299-de16d0a75902",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "cJwFq65D6zOI4plR",
+  "tags": []
+}

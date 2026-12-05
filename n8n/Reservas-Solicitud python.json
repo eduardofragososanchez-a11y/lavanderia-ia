@@ -1,0 +1,361 @@
+{
+  "name": "Reservas-Solicitud python",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reservas",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        352
+      ],
+      "id": "e70d7ac4-dc45-41ea-a8ce-cbf27836f1d1",
+      "name": "Webhook",
+      "webhookId": "d9a6f552-5d19-4b56-bb7e-f66aec0ec1d4",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Nu83Y7t0NsGpqHcw",
+          "name": "Lavanderia4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ estado: \"error\", campos_invalidos: $json.errores }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        592,
+        496
+      ],
+      "id": "3c1947eb-3d1c-416c-8963-f193ab0e01a0",
+      "name": "Responder 400"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://bosbogswvdognisxyqcc.supabase.co/rest/v1/rpc/crear_reserva",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { p_nombre: $json.nombre, p_telefono: $json.telefono, p_servicio: $json.servicio, p_inicio: $json.inicio } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        592,
+        304
+      ],
+      "id": "8807e0e9-a1e0-45df-b4cf-ccf636cce685",
+      "name": "Crear reserva en Supabase",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "fZWUH39b8OuvnR4j",
+          "name": "SupabaseLavanderia"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ estado: \"error_interno\" }) }}",
+        "options": {
+          "responseCode": 500
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        864,
+        448
+      ],
+      "id": "b2ec3a2f-30d4-42a9-8c6e-f03110913390",
+      "name": "Responder 500"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "77e267d5-8318-4626-88e1-aaf4885acb25",
+              "leftValue": "={{ $json.motivo }}",
+              "rightValue": "ok",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        816,
+        208
+      ],
+      "id": "20b6a526-d698-4a17-99d4-80db288d43e8",
+      "name": "¿Reserva creada?"
+    },
+    {
+      "parameters": {
+        "language": "pythonNative",
+        "pythonCode": "item = _items[0][\"json\"] if _items else {}\nb = item.get(\"body\")\nif not isinstance(b, dict):\n    b = {}\n\n\ndef texto(valor):\n    return \"\" if valor is None else str(valor)\n\n\ndef solo_digitos(valor):\n    return valor.isascii() and valor.isdigit()\n\n\nnombre_raw = b.get(\"nombre\")\ntelefono_raw = texto(b.get(\"telefono\"))\nservicio = b.get(\"servicio\")\nfecha = texto(b.get(\"fecha\"))\nhora = texto(b.get(\"hora\"))\n\nerrores = []\n\n# nombre: texto no vacío\nif not isinstance(nombre_raw, str) or nombre_raw.strip() == \"\":\n    errores.append(\"nombre\")\n\n# teléfono: de 8 a 15 caracteres, solo dígitos, + y espacios\ntel = telefono_raw.strip()\nif not (8 <= len(tel) <= 15) or any(c not in \"0123456789+ \" for c in tel):\n    errores.append(\"telefono\")\n\n# servicio: uno de los dos valores permitidos\nif servicio not in (\"lavado\", \"lavado_secado\"):\n    errores.append(\"servicio\")\n\n# fecha: AAAA-MM-DD\np = fecha.split(\"-\")\nif not (len(p) == 3 and len(p[0]) == 4 and len(p[1]) == 2 and len(p[2]) == 2\n        and all(solo_digitos(x) for x in p)):\n    errores.append(\"fecha\")\n\n# hora: HH:MM\nh = hora.split(\":\")\nif not (len(h) == 2 and len(h[0]) == 2 and len(h[1]) == 2\n        and all(solo_digitos(x) for x in h)):\n    errores.append(\"hora\")\n\nreturn [{\n    \"json\": {\n        \"valido\": len(errores) == 0,\n        \"errores\": errores,\n        \"nombre\": texto(nombre_raw).strip(),\n        \"telefono\": \"\".join(telefono_raw.split()),\n        \"servicio\": servicio,\n        \"inicio\": f\"{fecha}T{hora}:00-06:00\",\n    }\n}]"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        176,
+        400
+      ],
+      "id": "1cdef695-1aaf-44de-a463-5ed6e01062af",
+      "name": "Validar datos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "8a114c71-2de1-4c26-8a09-533bfedda365",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        368,
+        400
+      ],
+      "id": "1cb4bd22-6ea4-4843-a14e-f66d7b9b0e3f",
+      "name": "¿Datos validos?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ estado: \"pendiente_aprobacion\", lavadora: $('Crear reserva en Supabase').first().json.lavadora_numero, secadora: $('Crear reserva en Supabase').first().json.secadora_numero }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        112
+      ],
+      "id": "69985925-2e94-4cc3-9c6b-96fdf1dd8fbd",
+      "name": "Responder 200"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ estado: \"rechazada\", motivo: $json.motivo }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1168,
+        416
+      ],
+      "id": "6135c6e7-4c97-4113-8a14-0f77c2e5d5f2",
+      "name": "Responder 409"
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "=Nueva solicitud pendiente\nCliente: {{ $('Validar datos').first().json.nombre }}\nTeléfono: {{ $('Validar datos').first().json.telefono }}\nServicio: {{ $('Validar datos').first().json.servicio === 'lavado_secado' ? 'Lavado y secado' : 'Solo lavado' }}\nFecha y hora: {{ $('Webhook').first().json.body.fecha }} {{ $('Webhook').first().json.body.hora }}\nLavadora: {{ $json.lavadora_numero }}{{ $json.secadora_numero ? ' · Secadora: ' + $json.secadora_numero : '' }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Aprobar",
+                    "additionalFields": {
+                      "callback_data": "=aprobar_{{ $json.grupo }}"
+                    }
+                  },
+                  {
+                    "text": "Rechazar",
+                    "additionalFields": {
+                      "callback_data": "=rechazar_{{ $json.grupo }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "6a4bb03a-3211-4b9d-a136-fcddb9a5c855",
+      "name": "Avisar al coordinador",
+      "webhookId": "29336c79-7d6c-459c-9a63-cad740713d9d",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear reserva en Supabase": {
+      "main": [
+        [
+          {
+            "node": "¿Reserva creada?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 500",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Reserva creada?": {
+      "main": [
+        [
+          {
+            "node": "Avisar al coordinador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 409",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar datos": {
+      "main": [
+        [
+          {
+            "node": "¿Datos validos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Datos validos?": {
+      "main": [
+        [
+          {
+            "node": "Crear reserva en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar al coordinador": {
+      "main": [
+        [
+          {
+            "node": "Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CnwEUqZDG2VCQd4t",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9515c16c-37a3-4218-9508-f63578aab0b6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "N2R1FsH8wLmAo8Ic",
+  "tags": []
+}

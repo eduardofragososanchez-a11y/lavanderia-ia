@@ -1,0 +1,67 @@
+{
+  "name": "Aviso de errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        0
+      ],
+      "id": "7dc9ae2b-d01d-4b95-8581-708cb66b8a61",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "chatId": "8770119209",
+        "text": "=Fallo en el bot Flujo: {{ $json.workflow.name }} Nodo: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        0
+      ],
+      "id": "10e6f026-e9af-42b3-875f-2b7ef039a728",
+      "name": "Send a text message",
+      "webhookId": "02bd9dbd-a232-4e97-91d5-dd3387a3618c",
+      "credentials": {
+        "telegramApi": {
+          "id": "t7zrKzgZLXphRFDi",
+          "name": "Telegramlavanderia4"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2af7d829-e425-493e-ad1b-bbbd2ee7e2f1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a99a81aca502d0efcefc9a2092877d481a3a8d29405aca08ef942fc6eb892785"
+  },
+  "nodeGroups": [],
+  "id": "CnwEUqZDG2VCQd4t",
+  "tags": []
+}
