@@ -62,7 +62,7 @@ def observar(state: Estado, *, store: BaseStore):
     d = h.dias()
     prefs = store.get(("cliente", str(cid)), "preferencias")
     reservas = h.ver_mis_reservas(cid)["reservas"] if v["vinculado"] else []
-    ctx = (f"Cliente vinculado: {'sí, ' + v['nombre'] if v['vinculado'] else 'NO (no puede reservar hasta vincularse)'}. "
+    ctx = (f"Cliente vinculado: {'sí, ' + v['nombre'] if v['vinculado'] else 'NO (no puede reservar hasta vincularse; para hacerlo debe pedirle al coordinador un código de 6 dígitos y escribirlo aquí en el chat; nunca le pidas su teléfono)'}. "
            f"Mañana={d['manana']['corta']}, pasado mañana={d['pasado']['corta']}. "
            f"Reservas activas: {len(reservas)} de 4. "
            f"Preferencias guardadas: {prefs.value if prefs else 'ninguna'}.")

@@ -76,7 +76,7 @@ def proponer_reserva(chat_id, servicio, dia, hora, **_):
 
 # ---------- CREAR (solo la llama el grafo tras el "sí" del cliente) ----------
 MENSAJES = {
-    "no_vinculado": "Primero hay que vincular tu Telegram.",
+    "no_vinculado": "Primero hay que vincular tu Telegram. Pídele un código de 6 dígitos al coordinador y escríbelo aquí.",
     "limite_alcanzado": "Ya tienes 4 reservas activas, que es el máximo.",
     "sin_disponibilidad": "Ese horario se acaba de ocupar. ¿Vemos otro?",
     "dia_no_permitido": "Solo se puede reservar para mañana o pasado mañana.",
