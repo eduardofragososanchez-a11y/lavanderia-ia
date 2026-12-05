@@ -16,7 +16,7 @@ Cliente MCP ──► /mcp (solo lectura) ──► mismas herramientas
 ```
 
 Nodos del grafo: `observar → (decidir | razonar) → (registrar | descartar) → guardar`.
-El diagrama se genera desde el código: `python generar_diagrama.py` *(pendiente)*.
+El diagrama se genera desde el código con `python generar_diagrama.py` (crea `docs/grafo.mmd` y `docs/grafo.png`).
 
 ## Reglas de negocio
 
@@ -35,9 +35,9 @@ El diagrama se genera desde el código: `python generar_diagrama.py` *(pendiente
 | 3 o más herramientas, una propia | Hecho / por reforzar | `consultar_precios`, `ver_horarios`, `ver_mis_reservas`, `proponer_reserva`, `crear_reserva` (+ `calcular_cotizacion` pendiente) en `herramientas.py` |
 | 2 o más servicios externos | Hecho | Supabase, Gemini (+ Telegram vía n8n) |
 | Servidor MCP en línea, sin llaves en el código | Pendiente | `/mcp` en Render, solo lectura |
-| Traza de LangSmith y ajustes | Pendiente | Sección "Trazas" |
+| Traza de LangSmith y ajustes | Hecho | Sección "Trazas" |
 | Reunión creada en Google Calendar por el sistema | Pendiente | `/calendario/sincronizar` |
-| Grafo generado desde código para LangGraph Studio | Pendiente | `langgraph.json` |
+| Grafo generado desde código para LangGraph Studio | Hecho | `langgraph.json`, `studio.py`, `generar_diagrama.py` |
 
 ## Cómo correrlo
 
@@ -87,11 +87,43 @@ El primer mensaje tras inactividad puede tardar ~1 minuto (arranque en frío).
 
 ## Trazas (LangSmith)
 
-*(Pendiente: activar variables `LANGSMITH_*`, revisar trazas y documentar al menos un ajuste con antes/después.)*
+Las trazas se activan solo con variables de entorno (`LANGSMITH_*` en `.env.example`); no hay llaves en el código.
+
+**Primera traza (antes del ajuste).** Misma pregunta, dos ejecuciones:
+
+| Ejecución | Total | `observar` | `razonar` |
+|---|---|---|---|
+| Turno 1 | 11.90 s | 1.66 s | 9.43 s |
+| Turno 2 | 6.50 s | 1.92 s | 3.70 s |
+
+Hallazgos: `razonar` concentra la mayor parte del tiempo y varía mucho entre ejecuciones (9.43 s contra 3.70 s), pero su interior era una caja negra: solo se veían los nodos del grafo (tipo de ejecución `chain`), sin llamadas a Gemini ni a herramientas.
+
+**Ajuste 1: hacer visibles Gemini y las herramientas.** Se decoró `_generar` con `@traceable(run_type="llm")` y las llamadas a herramientas pasan por `_ejecutar`, con `@traceable(run_type="tool")`. Resultado, misma pregunta:
+
+| Paso dentro de `razonar` (3.67 s) | Tiempo |
+|---|---|
+| `gemini` (decide qué herramienta usar) | 1.29 s |
+| `herramienta` (`consultar_precios`) | 1.63 s |
+| `gemini` (redacta la respuesta) | 0.69 s |
+
+Total de la traza: 6.42 s, con `observar` en 1.88 s. Este ajuste no acelera el agente; permite saber dónde se va el tiempo (2 llamadas al modelo y 1 a la herramienta de precios, que es la más lenta).
+
+**Ajuste 2: configuración de LangSmith.** Con `LANGSMITH_PROJECT` y `LANGSMITH_AGENT_ID` definidos a la vez, LangSmith no sabía a cuál destino enviar y descartaba las trazas (error `EnvAddressError`). Se dejaron solo las variables del agente.
+
+**Siguiente mejora identificada:** `observar` hace consultas a Supabase en serie (~1.9 s, casi un tercio del total); se pueden lanzar en paralelo.
+
+> Privacidad: la salida de la traza incluye el nombre del cliente. Con datos de prueba no hay problema; con clientes reales habría que ocultar ese campo antes de enviar trazas.
 
 ## LangGraph Studio
 
-*(Pendiente: `langgraph.json` y entrada del grafo sin checkpointer propio.)*
+El grafo es el mismo que usa el bot (`definir_grafo()` en `agente.py`), compilado sin memoria propia porque Studio pone la suya (`studio.py`, `langgraph.json`).
+
+```bash
+pip install -U "langgraph-cli[inmem]"
+langgraph dev
+```
+
+Se abre Studio en `https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024`. Entrada de ejemplo: `chat_id` = el de un cliente vinculado y `mensaje` = `¿cuánto cuesta lavar un edredón?`.
 
 ## Servidor MCP
 

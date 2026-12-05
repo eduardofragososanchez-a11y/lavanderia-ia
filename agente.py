@@ -9,6 +9,7 @@ from google.genai import types
 from rag import cliente, MODELO
 import herramientas as h
 import os
+from langsmith import traceable
 
 
 SISTEMA = """Eres el asistente de una lavandería (5 lavadoras, 5 secadoras) en Telegram.
@@ -37,6 +38,7 @@ class Estado(TypedDict, total=False):
     reserva: dict | None
 
 
+@traceable(run_type="llm", name="gemini")
 def _generar(contents, config):
     for i in range(3):
         try:
@@ -107,6 +109,13 @@ def registrar(state: Estado, *, store: BaseStore):
                    "lavadora": fila["lavadora_numero"], "secadora": fila.get("secadora_numero")}
     return {"propuesta": None, "respuesta": msg, "reserva": reserva}
 
+
+@traceable(run_type="tool", name="herramienta")
+def _ejecutar(nombre: str, chat_id: int, args: dict):
+    return h.FUNCIONES[nombre](chat_id=chat_id, **args)
+
+
+
 def razonar(state: Estado):
     cid = state["chat_id"]
     contents = [types.Content(role="user" if t["rol"] == "u" else "model",
@@ -127,7 +136,7 @@ def razonar(state: Estado):
         partes = []
         for ll in llamadas:
             try:
-                res = h.FUNCIONES[ll.name](chat_id=cid, **dict(ll.args or {}))
+                res = _ejecutar(ll.name, cid, dict(ll.args or {}))
             except Exception as e:
                 res = {"error": str(e)[:200]}
             if ll.name == "proponer_reserva" and isinstance(res, dict) and res.get("ok"):
@@ -171,7 +180,8 @@ def _memoria():
     return saver, store
 
 
-def construir():
+def definir_grafo():
+    """El grafo sin compilar: lo comparten el bot, Studio y el diagrama."""
     g = StateGraph(Estado)
     for n, f in [("observar", observar), ("decidir", decidir), ("razonar", razonar),
                  ("registrar", registrar), ("descartar", descartar), ("guardar", guardar)]:
@@ -182,11 +192,16 @@ def construir():
     for n in ("razonar", "registrar", "descartar"):
         g.add_edge(n, "guardar")
     g.add_edge("guardar", END)
+    return g
+
+
+def construir():
     saver, store = _memoria()
-    return g.compile(checkpointer=saver, store=store)
+    return definir_grafo().compile(checkpointer=saver, store=store)
 
 
-GRAFO = construir()
+# En Studio/diagrama no se abre la memoria Postgres (MODO_STUDIO la desactiva)
+GRAFO = None if os.getenv("MODO_STUDIO") else construir()
 
 
 def responder(chat_id: int, mensaje: str, sesion: int = 1) -> str:
