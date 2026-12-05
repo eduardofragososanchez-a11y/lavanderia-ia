@@ -6,3 +6,4 @@ python-dotenv
 langgraph
 langgraph-checkpoint-postgres
 psycopg[binary,pool]
+mcp>=2.3,<3

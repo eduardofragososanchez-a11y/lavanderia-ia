@@ -86,3 +86,6 @@ def agente_mensaje(datos: MensajeAgente, x_api_key: str = Header(default="")):
     except Exception:
         return {"respuesta": "Tuve un problema técnico. Intenta de nuevo en un momento.",
                 "reserva": None}
+
+import mcp_http
+mcp_http.montar(app) 
