@@ -3,6 +3,7 @@ import os
 import httpx
 from dotenv import load_dotenv
 from datetime import datetime, timezone, timedelta
+from cotizacion import calcular_cotizacion, DECL_COTIZACION
 
 # México no usa horario de verano desde 2022, así que el desfase es fijo (UTC-6)
 MX = timezone(timedelta(hours=-6))
@@ -113,5 +114,9 @@ DECL = [
                       dia="manana o pasado", hora="HH:MM, de las horas libres")},
 ]
 
+DECL.append(DECL_COTIZACION)
+
+
 FUNCIONES = {"consultar_precios": consultar_precios, "ver_horarios": ver_horarios,
              "ver_mis_reservas": ver_mis_reservas, "proponer_reserva": proponer_reserva}
+FUNCIONES["calcular_cotizacion"] = calcular_cotizacion

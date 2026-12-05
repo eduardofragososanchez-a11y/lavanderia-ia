@@ -14,7 +14,9 @@ MODELO_EMB = os.getenv("MODELO_EMBEDDING", "gemini-embedding-001")
 UMBRAL = float(os.getenv("UMBRAL_SIMILITUD", "0.67"))
 NIVEL = os.getenv("NIVEL_PENSAMIENTO", "minimal")
 
-cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+cliente = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                       http_options=genai.types.HttpOptions(timeout=20_000))
+
 
 INSTRUCCIONES = (
     "Eres el asistente de precios de una lavandería. Responde en español, "

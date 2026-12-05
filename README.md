@@ -32,7 +32,7 @@ El diagrama se genera desde el código con `python generar_diagrama.py` (crea `d
 |---|---|---|
 | Corre desde un README con modelo gratuito | En curso | Esta guía + Gemini free tier |
 | Memoria | Hecho | Corto plazo: historial por hilo (`thread_id`). Largo plazo: preferencias del cliente (Store) |
-| 3 o más herramientas, una propia | Hecho / por reforzar | `consultar_precios`, `ver_horarios`, `ver_mis_reservas`, `proponer_reserva`, `crear_reserva` (+ `calcular_cotizacion` pendiente) en `herramientas.py` |
+| 3 o más herramientas, una propia | Hecho | `consultar_precios`, `ver_horarios`, `ver_mis_reservas`, `proponer_reserva` y la propia `calcular_cotizacion` (`cotizacion.py`) |
 | 2 o más servicios externos | Hecho | Supabase, Gemini (+ Telegram vía n8n) |
 | Servidor MCP en línea, sin llaves en el código | Pendiente | `/mcp` en Render, solo lectura |
 | Traza de LangSmith y ajustes | Hecho | Sección "Trazas" |
@@ -109,6 +109,8 @@ Hallazgos: `razonar` concentra la mayor parte del tiempo y varía mucho entre ej
 Total de la traza: 6.42 s, con `observar` en 1.88 s. Este ajuste no acelera el agente; permite saber dónde se va el tiempo (2 llamadas al modelo y 1 a la herramienta de precios, que es la más lenta).
 
 **Ajuste 2: configuración de LangSmith.** Con `LANGSMITH_PROJECT` y `LANGSMITH_AGENT_ID` definidos a la vez, LangSmith no sabía a cuál destino enviar y descartaba las trazas (error `EnvAddressError`). Se dejaron solo las variables del agente.
+
+**Ajuste 3: tiempo máximo y reintentos para Gemini.** Al probar la herramienta propia, una pregunta tardó 3.36 min. La traza mostró la causa: una sola llamada `gemini` tardó 193.53 s (la herramienta tardó 0.71 s y la segunda llamada 4.28 s); no era un bucle del agente sino una llamada estancada. Se añadió un tiempo máximo de 20 s al cliente de Gemini (`HttpOptions(timeout=20_000)` en `rag.py`) y `_generar` reintenta hasta 3 veces ante tiempo agotado, límite de cuota o servicio no disponible. Misma pregunta tras el ajuste: 12.19 s en total (`gemini` 5.18 s, `herramienta` 0.27 s, `gemini` 3.59 s). El estancamiento fue puntual y no se ha vuelto a presentar, así que la protección está instalada pero aún no se ha visto actuar.
 
 **Siguiente mejora identificada:** `observar` hace consultas a Supabase en serie (~1.9 s, casi un tercio del total); se pueden lanzar en paralelo.
 

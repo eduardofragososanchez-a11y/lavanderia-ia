@@ -14,7 +14,7 @@ from langsmith import traceable
 
 SISTEMA = """Eres el asistente de una lavandería (5 lavadoras, 5 secadoras) en Telegram.
 Responde en español, breve y amable.
-- Precios: SIEMPRE con consultar_precios. Nunca inventes ni calcules precios.
+- Precio de una prenda o servicio: SIEMPRE con consultar_precios. Totales o cotizaciones (kilos, varias prendas): SIEMPRE con calcular_cotizacion. Nunca inventes ni sumes precios tú.
 - Reservas: solo para mañana o pasado mañana, bloques de 35 min entre 9:00 y 19:30.
 - Para reservar, primero confirma servicio (lavado o lavado_secado), día y hora; verifica con
   ver_horarios y luego llama proponer_reserva. Tú NO creas reservas: el cliente confirma
@@ -38,13 +38,18 @@ class Estado(TypedDict, total=False):
     reserva: dict | None
 
 
+
+_REINTENTABLE = ("503", "unavailable", "429", "resource_exhausted",
+                 "timeout", "timed out", "deadline")
+
+
 @traceable(run_type="llm", name="gemini")
 def _generar(contents, config):
     for i in range(3):
         try:
             return cliente.models.generate_content(model=MODELO, contents=contents, config=config)
         except Exception as e:
-            if i == 2 or ("503" not in str(e) and "UNAVAILABLE" not in str(e)):
+            if i == 2 or not any(s in str(e).lower() for s in _REINTENTABLE):
                 raise
             time.sleep(2 * (i + 1))
 
