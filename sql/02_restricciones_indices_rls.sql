@@ -7,6 +7,7 @@ alter table "equipos" add constraint "equipos_estado_check" CHECK ((estado = ANY
 alter table "equipos" add constraint "equipos_pkey" PRIMARY KEY (id);
 alter table "equipos" add constraint "equipos_tipo_check" CHECK ((tipo = ANY (ARRAY['lavadora'::text, 'secadora'::text])));
 alter table "equipos" add constraint "equipos_tipo_numero_key" UNIQUE (tipo, numero);
+alter table "eventos_calendario" add constraint "eventos_calendario_pkey" PRIMARY KEY (grupo);
 alter table "intentos_vinculacion" add constraint "intentos_vinculacion_pkey" PRIMARY KEY (chat_id);
 alter table "precios_ropa" add constraint "precios_ropa_pkey" PRIMARY KEY (id);
 alter table "precios_ropa" add constraint "precios_ropa_precio_check" CHECK ((precio >= (0)::numeric));
@@ -24,6 +25,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS clientes_telefono_uq ON public.clientes USING 
 alter table "clientes" enable row level security;
 alter table "codigos_vinculacion" enable row level security;
 alter table "equipos" enable row level security;
+alter table "eventos_calendario" enable row level security;
 alter table "intentos_vinculacion" enable row level security;
 alter table "precios_ropa" enable row level security;
 alter table "reservas" enable row level security;

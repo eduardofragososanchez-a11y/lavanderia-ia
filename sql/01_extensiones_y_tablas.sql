@@ -33,6 +33,13 @@ create table if not exists "equipos" (
   "estado" text default 'activo'::text not null
 );
 
+create table if not exists "eventos_calendario" (
+  "grupo" uuid not null,
+  "google_event_id" text not null,
+  "creado_en" timestamp with time zone default now() not null,
+  "borrado_en" timestamp with time zone
+);
+
 create table if not exists "intentos_vinculacion" (
   "chat_id" bigint not null,
   "fallos" integer default 0 not null,

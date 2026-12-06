@@ -91,6 +91,38 @@ $function$;
 revoke execute on function buscar_precios(vector,integer) from public, anon, authenticated;
 grant execute on function buscar_precios(vector,integer) to service_role;
 
+CREATE OR REPLACE FUNCTION public.calendario_pendiente()
+ RETURNS TABLE(accion text, grupo uuid, cliente text, inicio timestamp with time zone, fin timestamp with time zone, lavadora integer, secadora integer, google_event_id text)
+ LANGUAGE sql
+AS $function$
+  with g as (
+    select r.grupo_reserva as gr, min(r.inicio) as ini, max(r.fin) as fi,
+           (array_agg(r.cliente_id))[1] as cid
+    from reservas r
+    where r.estado = 'aprobada' and r.grupo_reserva is not null
+    group by r.grupo_reserva
+    having max(r.fin) > now() - interval '1 day'
+  )
+  select 'crear'::text, g.gr, c.nombre, g.ini, g.fi,
+    (select e.numero from reservas x join equipos e on e.id = x.equipo_id
+       where x.grupo_reserva = g.gr and e.tipo = 'lavadora' limit 1),
+    (select e.numero from reservas x join equipos e on e.id = x.equipo_id
+       where x.grupo_reserva = g.gr and e.tipo = 'secadora' limit 1),
+    null::text
+  from g join clientes c on c.id = g.cid
+  where not exists (select 1 from eventos_calendario ev where ev.grupo = g.gr)
+  union all
+  select 'eliminar'::text, ev.grupo, null::text, null::timestamptz, null::timestamptz,
+         null::integer, null::integer, ev.google_event_id
+  from eventos_calendario ev
+  where ev.borrado_en is null
+    and not exists (select 1 from reservas x
+                    where x.grupo_reserva = ev.grupo
+                      and x.estado in ('aprobada', 'completada', 'no_show'));
+$function$;
+revoke execute on function calendario_pendiente() from public, anon, authenticated;
+grant execute on function calendario_pendiente() to service_role;
+
 CREATE OR REPLACE FUNCTION public.cancelar_reserva(p_reserva_id bigint, p_motivo text DEFAULT 'cancelada por el coordinador'::text, p_por text DEFAULT 'coordinador'::text)
  RETURNS TABLE(resultado text, cliente text, chat_id bigint, hora_inicio timestamp with time zone)
  LANGUAGE plpgsql
@@ -385,6 +417,17 @@ $function$;
 revoke execute on function generar_codigo_vinculacion(text) from public, anon, authenticated;
 grant execute on function generar_codigo_vinculacion(text) to service_role;
 
+CREATE OR REPLACE FUNCTION public.guardar_evento_calendario(p_grupo uuid, p_event_id text)
+ RETURNS text
+ LANGUAGE sql
+AS $function$
+  insert into eventos_calendario (grupo, google_event_id) values (p_grupo, p_event_id)
+  on conflict (grupo) do update set google_event_id = excluded.google_event_id, borrado_en = null;
+  select 'ok'::text;
+$function$;
+revoke execute on function guardar_evento_calendario(uuid,text) from public, anon, authenticated;
+grant execute on function guardar_evento_calendario(uuid,text) to service_role;
+
 CREATE OR REPLACE FUNCTION public.horarios_disponibles(p_servicio text, p_fecha date)
  RETURNS TABLE(hora text, inicio timestamp with time zone)
  LANGUAGE plpgsql
@@ -494,6 +537,16 @@ AS $function$
 $function$;
 revoke execute on function llegadas_pendientes() from public, anon, authenticated;
 grant execute on function llegadas_pendientes() to service_role;
+
+CREATE OR REPLACE FUNCTION public.marcar_evento_borrado(p_grupo uuid)
+ RETURNS text
+ LANGUAGE sql
+AS $function$
+  update eventos_calendario set borrado_en = now() where grupo = p_grupo;
+  select 'ok'::text;
+$function$;
+revoke execute on function marcar_evento_borrado(uuid) from public, anon, authenticated;
+grant execute on function marcar_evento_borrado(uuid) to service_role;
 
 CREATE OR REPLACE FUNCTION public.recordatorios_pendientes()
  RETURNS TABLE(grupo uuid, chat_id bigint, cliente text, hora_inicio timestamp with time zone, lavadora integer, secadora integer)
