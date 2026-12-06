@@ -5,6 +5,9 @@ config:
 ---
 graph TD;
 	__start__([<p>__start__</p>]):::first
+	guardia(guardia)
+	rechazar(rechazar)
+	filtro_salida(filtro_salida)
 	observar(observar)
 	decidir(decidir)
 	razonar(razonar)
@@ -12,16 +15,20 @@ graph TD;
 	descartar(descartar)
 	guardar(guardar)
 	__end__([<p>__end__</p>]):::last
-	__start__ --> observar;
+	__start__ --> guardia;
 	decidir -.-> descartar;
 	decidir -.-> razonar;
 	decidir -.-> registrar;
-	descartar --> guardar;
+	descartar --> filtro_salida;
+	filtro_salida --> guardar;
+	guardia -.-> observar;
+	guardia -.-> rechazar;
 	observar -.-> decidir;
 	observar -.-> razonar;
-	razonar --> guardar;
-	registrar --> guardar;
+	razonar --> filtro_salida;
+	registrar --> filtro_salida;
 	guardar --> __end__;
+	rechazar --> __end__;
 	classDef default fill:#f2f0ff,line-height:1.2
 	classDef first fill-opacity:0
 	classDef last fill:#bfb6fc
