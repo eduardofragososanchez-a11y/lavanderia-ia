@@ -36,7 +36,7 @@ El diagrama se genera desde el código con `python generar_diagrama.py` (crea `d
 | 2 o más servicios externos | Hecho | Supabase, Gemini (+ Telegram vía n8n) |
 | Servidor MCP en línea, sin llaves en el código | Hecho | `https://lavanderia-agente.onrender.com/mcp` (`servidor_mcp.py`, `mcp_http.py`) |
 | Traza de LangSmith y ajustes | Hecho | Sección "Trazas" |
-| Reunión creada en Google Calendar por el sistema | Hecho | `calendario.py`, `calendario_api.py`, `sql/05_calendario.sql` |
+| Reunión creada en Google Calendar por el sistema | Hecho | `calendario.py`, `calendario_api.py` |
 | Grafo generado desde código para LangGraph Studio | Hecho | `langgraph.json`, `studio.py`, `generar_diagrama.py` |
 
 ## Cómo correrlo
@@ -54,7 +54,7 @@ Requiere Python 3.11+.
 2. Copiar `.env.example` a `.env` y llenar los valores. **No hay llaves en el código**: todo sale de variables de entorno.
    - Llave gratuita de Gemini: <https://aistudio.google.com/apikey>
    - Supabase: Project Settings → API (URL y secret key) y Database (cadena de conexión).
-3. Crear la base: ejecutar los scripts de la carpeta `sql/` en el SQL Editor de Supabase, en orden numérico. *(Pendiente: reunir los `.sql` en esa carpeta.)*
+3. Crear la base: ejecutar los scripts de la carpeta `sql/` en el SQL Editor de Supabase, en orden numérico.
 4. Cargar los precios para el RAG:
    ```bash
    python ingest.py
@@ -160,7 +160,7 @@ En el inspector, edita un servidor de tipo *Streamable HTTP* con la URL de arrib
 Cada reserva **aprobada** por el coordinador se convierte en un evento del calendario `Lavandería` (con la lavadora y secadora asignadas); si se cancela o se rechaza, el evento se borra. Lo crea el sistema, no una persona.
 
 - Cuenta de servicio de Google (sin invitar asistentes); el calendario se comparte con su correo con permiso de edición.
-- `sql/05_calendario.sql`: tabla `eventos_calendario` y funciones `calendario_pendiente()`, `guardar_evento_calendario()`, `marcar_evento_borrado()` (solo `service_role`).
+- En `sql/` (archivos 01 a 03): tabla `eventos_calendario` y funciones `calendario_pendiente()`, `guardar_evento_calendario()`, `marcar_evento_borrado()` (solo `service_role`).
 - `calendario.py`: sincroniza. El ID del evento sale del grupo de la reserva, así repetir la sincronización no duplica nada.
 - `POST /calendario/sincronizar` (header `X-API-Key`): lo dispara un cron externo cada ~30 min (también mantiene activo Supabase).
 - Variables: `GOOGLE_SA_JSON_B64` (o `GOOGLE_SA_FILE` en local), `GOOGLE_CALENDAR_ID`, `GOOGLE_TZ`. Nada de esto vive en el código ni en el repositorio.
