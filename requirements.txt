@@ -7,3 +7,5 @@ langgraph
 langgraph-checkpoint-postgres
 psycopg[binary,pool]
 mcp>=2.3,<3
+google-auth>=2.30
+requests

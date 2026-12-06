@@ -87,5 +87,8 @@ def agente_mensaje(datos: MensajeAgente, x_api_key: str = Header(default="")):
         return {"respuesta": "Tuve un problema técnico. Intenta de nuevo en un momento.",
                 "reserva": None}
 
+from calendario_api import router as calendario_router
+app.include_router(calendario_router)
+
 import mcp_http
-mcp_http.montar(app) 
+mcp_http.montar(app)
