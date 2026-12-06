@@ -204,7 +204,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "=Nueva solicitud pendiente\nCliente: {{ $('Validar datos').first().json.nombre }}\nTeléfono: {{ $('Validar datos').first().json.telefono }}\nServicio: {{ $('Validar datos').first().json.servicio === 'lavado_secado' ? 'Lavado y secado' : 'Solo lavado' }}\nFecha y hora: {{ $('Webhook').first().json.body.fecha }} {{ $('Webhook').first().json.body.hora }}\nLavadora: {{ $json.lavadora_numero }}{{ $json.secadora_numero ? ' · Secadora: ' + $json.secadora_numero : '' }}",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {

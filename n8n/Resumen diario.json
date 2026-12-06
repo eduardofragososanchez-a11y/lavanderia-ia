@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "={{ $json.texto }}",
         "additionalFields": {
           "appendAttribution": false

@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "=Fallo en el bot Flujo: {{ $json.workflow.name }} Nodo: {{ $json.execution.lastNodeExecuted }} Error: {{ $json.execution.error.message }}",
         "additionalFields": {
           "appendAttribution": false

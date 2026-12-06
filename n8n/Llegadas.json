@@ -23,7 +23,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "=🧺 ¿Llegó {{ $json.cliente }}?\nReserva de las {{ DateTime.fromISO($json.hora_inicio).setZone('America/Mexico_City').toFormat('HH:mm') }} · Lavadora {{ $json.lavadora }}{{ $json.secadora ? ' · Secadora ' + $json.secadora : '' }}",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {

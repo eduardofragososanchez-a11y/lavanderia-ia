@@ -38,7 +38,7 @@
             {
               "id": "bc453610-be57-48f6-b44c-b60a02034d60",
               "leftValue": "={{ $json.message?.from?.id ?? $json.callback_query?.from?.id }}",
-              "rightValue": 8770119209,
+              "rightValue": "TU_CHAT_ID",
               "operator": {
                 "type": "number",
                 "operation": "equals"
@@ -308,7 +308,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "={{ $('Resolver reserva').first().json.cliente }} no tiene Telegram vinculado. Avísale por teléfono.",
         "additionalFields": {
           "appendAttribution": false
@@ -914,7 +914,7 @@
     },
     {
       "parameters": {
-        "chatId": "8770119209",
+        "chatId": "TU_CHAT_ID",
         "text": "=Nueva solicitud pendiente\nCliente: {{ $('Consultar agente').item.json.reserva.cliente }}\nServicio: {{ $('Consultar agente').item.json.reserva.servicio === 'lavado_secado' ? 'Lavado y secado' : 'Solo lavado' }}\nFecha y hora: {{ $('Consultar agente').item.json.reserva.fecha }} {{ $('Consultar agente').item.json.reserva.hora }}\nLavadora: {{ $('Consultar agente').item.json.reserva.lavadora }}{{ $('Consultar agente').item.json.reserva.secadora ? ' · Secadora: ' + $('Consultar agente').item.json.reserva.secadora : '' }}",
         "replyMarkup": "inlineKeyboard",
         "inlineKeyboard": {
