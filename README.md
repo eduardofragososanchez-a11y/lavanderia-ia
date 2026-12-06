@@ -30,7 +30,7 @@ El diagrama se genera desde el código con `python generar_diagrama.py` (crea `d
 
 | Requisito | Estado | Dónde |
 |---|---|---|
-| Corre desde un README con modelo gratuito | En curso | Esta guía + Gemini free tier |
+| Corre desde un README con modelo gratuito | Hecho | Esta guía + Gemini free tier (probado clonando el repositorio en una carpeta nueva) |
 | Memoria | Hecho | Corto plazo: historial por hilo (`thread_id`). Largo plazo: preferencias del cliente (Store) |
 | 3 o más herramientas, una propia | Hecho | `consultar_precios`, `ver_horarios`, `ver_mis_reservas`, `proponer_reserva` y la propia `calcular_cotizacion` (`cotizacion.py`) |
 | 2 o más servicios externos | Hecho | Supabase, Gemini (+ Telegram vía n8n) |
@@ -166,3 +166,11 @@ Cada reserva **aprobada** por el coordinador se convierte en un evento del calen
 - Variables: `GOOGLE_SA_JSON_B64` (o `GOOGLE_SA_FILE` en local), `GOOGLE_CALENDAR_ID`, `GOOGLE_TZ`. Nada de esto vive en el código ni en el repositorio.
 
 Prueba manual: `python calendario.py`.
+
+### Cómo configurarlo (una vez)
+
+1. **Google Cloud** (<https://console.cloud.google.com/>, sin tarjeta; la cuenta debe tener verificación en 2 pasos): elige o crea un proyecto y habilita **Google Calendar API**.
+2. **Cuenta de servicio:** IAM y administración → Cuentas de servicio → Crear (sin roles). En su pestaña *Claves* crea una clave **JSON**. Guárdala **fuera** del proyecto; es una llave privada.
+3. **Calendario:** en Google Calendar crea uno llamado `Lavandería` (zona horaria de tu ciudad). En *Configuración y uso compartido* compártelo con el correo de la cuenta de servicio, con permiso **Hacer cambios y ver todos los detalles del evento**, y copia el **ID de calendario**.
+4. **Variables:** en local, `GOOGLE_SA_FILE` (ruta al JSON) y `GOOGLE_CALENDAR_ID` en `.env`. En Render, `GOOGLE_SA_JSON_B64` (el JSON en base64) y `GOOGLE_CALENDAR_ID`. En PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("ruta\cuenta.json")) | Set-Clipboard`.
+5. **Cron externo** (por ejemplo <https://cron-job.org>): `POST https://<tu-servicio>.onrender.com/calendario/sincronizar` cada 10 minutos, con el header `X-API-Key` igual a `API_KEY` y tiempo de espera de 30 s. Mantiene además activo el servicio gratuito de Render.
