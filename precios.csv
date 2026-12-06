@@ -1,9 +1,49 @@
 prenda,servicio,precio,unidad,descripcion,notas
 Carga de ropa de diario,lavado,60,carga,Ropa de uso diario hasta 8 kg,Una carga ocupa una lavadora
 Carga de ropa de diario,secado,40,carga,Secado de una carga de ropa de uso diario,Una carga ocupa una secadora
+Carga de ropa blanca,lavado,70,carga,Ropa blanca hasta 8 kg lavada por separado,Una carga ocupa una lavadora
+Carga de ropa de color delicada,lavado,70,carga,Ropa de color o delicada hasta 6 kg con ciclo suave,Una carga ocupa una lavadora
+Carga de ropa de bebé,lavado,70,carga,Ropa de bebé hasta 6 kg con jabón hipoalergénico,Se lava separada de otra ropa
+Carga de ropa deportiva,lavado,65,carga,Ropa deportiva y playeras técnicas hasta 8 kg,Sin suavizante
+Carga de uniformes,lavado,65,carga,Uniformes escolares o de trabajo hasta 8 kg,
+Carga de toallas,lavado,70,carga,Toallas y batas de baño hasta 6 kg,Se lavan separadas
+Carga de sábanas,lavado,70,carga,Juego de sábanas y fundas hasta 6 kg,
+Carga de sábanas,secado,40,carga,Secado de sábanas y fundas,Una carga ocupa una secadora
+Carga de toallas,secado,45,carga,Secado de toallas y batas,Una carga ocupa una secadora
 Edredón individual,lavado,120,pieza,Edredón o cobertor individual,Se lava solo
 Edredón matrimonial,lavado,150,pieza,Edredón o cobertor matrimonial o king size,Se lava solo
+Edredón king size,lavado,180,pieza,Edredón o cobertor king size grande,Se lava solo
+Edredón de plumas,lavado,220,pieza,Edredón relleno de plumas o fibra especial,Se lava solo con ciclo delicado
 Cobija,lavado,100,pieza,Cobija o manta gruesa,
+Cobija con borrega,lavado,130,pieza,Cobija con borrega o felpa gruesa,Tarda más en secar
+Cobertor ligero,lavado,90,pieza,Cobertor ligero individual o matrimonial,
+Colcha,lavado,110,pieza,Colcha o cubrecama,
+Cubrecolchón,lavado,100,pieza,Protector de colchón individual o matrimonial,
+Almohada,lavado,40,pieza,Almohada de fibra o plumas,Se lava en pares si es posible
+Cojín decorativo,lavado,35,pieza,Cojín o funda gruesa,
 Cortinas,lavado,90,pieza,Cortinas del hogar,Sin ganchos
+Cortinas gruesas,lavado,120,pieza,Cortinas gruesas o blackout,Sin ganchos
+Tapete de baño,lavado,45,pieza,Tapete de baño o alfombra chica,
+Alfombra mediana,lavado,160,pieza,Alfombra lavable de tamaño mediano,Solo si es lavable en máquina
 Chamarra,lavado,80,pieza,Chamarra o abrigo ligero,
+Chamarra acolchada,lavado,110,pieza,Chamarra acolchada o de plumas,Se seca con pelotas especiales
+Abrigo largo,lavado,130,pieza,Abrigo largo de tela lavable,Revisar la etiqueta
+Suéter,lavado,45,pieza,Suéter de lana o algodón,Ciclo delicado
+Sudadera,lavado,40,pieza,Sudadera con o sin capucha,
+Pantalón de mezclilla,lavado,35,pieza,Pantalón de mezclilla,Se lava volteado
+Vestido,lavado,55,pieza,Vestido de tela lavable,Ciclo delicado
+Traje de dos piezas,lavado,150,pieza,Saco y pantalón de traje lavable,Revisar la etiqueta
+Uniforme de trabajo completo,lavado,70,pieza,Camisa y pantalón de uniforme,
+Bata de laboratorio,lavado,45,pieza,Bata blanca de laboratorio o cocina,
+Mandil,lavado,30,pieza,Mandil o delantal de cocina,
 Mantel,lavado,50,pieza,Mantel de mesa,
+Mantel grande,lavado,70,pieza,Mantel para mesa de 8 personas o más,
+Servilletas de tela,lavado,40,pieza,Paquete de 6 servilletas de tela,Se cobra por paquete
+Funda de sillón,lavado,120,pieza,Funda de sillón o sofá lavable,
+Bolsa de tela,lavado,50,pieza,Bolsa o mochila de tela lavable,Vacía y sin metales
+Peluche mediano,lavado,60,pieza,Peluche mediano lavable,
+Peluche grande,lavado,100,pieza,Peluche grande lavable,
+Tenis,lavado,90,pieza,Par de tenis de tela,Sin suela despegada
+Gorra,lavado,35,pieza,Gorra de tela,
+Bolsa de dormir,lavado,150,pieza,Bolsa de dormir individual,Se lava sola
+Bata de baño,lavado,60,pieza,Bata de baño de felpa,
